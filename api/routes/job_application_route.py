@@ -11,7 +11,9 @@ router = APIRouter()
     tags=["Job Application Scoring"],
     summary="Calculate Candidate Suitability Score",
     description="""
-Calculates a candidate's suitability score for a job posting based on work experience similarity, years of experience, education, skills, and English proficiency.
+Calculates a candidate's suitability score for a job 
+posting based on work experience similarity, years of experience, 
+education, skills, and English proficiency.
 """,
     response_model=GenerateScoreResponse
 )

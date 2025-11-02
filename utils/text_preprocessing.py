@@ -1,6 +1,5 @@
-import re
 import string
-from bs4 import BeautifulSoup
+
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer

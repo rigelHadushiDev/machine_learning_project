@@ -53,9 +53,9 @@ class ScoringService:
         if candidate_exp >= required_exp:
             return 1.0
         
-        x = candidate_exp - required_exp
-        score = 1 / (1 + math.exp(-steepness * x))
-        return min(2 * score, 1.0) 
+        x = required_exp - candidate_exp
+        score = 1 / (1 + math.exp(steepness * x))
+        return min(2 * score, 1.0)  
 
 
     def compute_work_experience_similarity(self, work_titles, work_descs, job_title_vec, job_desc_vec) -> float:
@@ -99,12 +99,13 @@ class ScoringService:
         return work_titles, work_descs, job_title_vec, job_desc_vec
 
     @staticmethod
-    def skill_coverage(user_skill_names, job_skill_names) -> float:
+    def skill_coverage(user_skill_names, job_skill_names):
         user_set = set(user_skill_names)
         job_set = set(job_skill_names)
         intersection = user_set & job_set
         union = user_set | job_set
-        return len(intersection) / len(union) if union else 0.0
+        coverage = len(intersection) / len(union) if union else 0.0
+        return coverage, len(intersection)
 
     @staticmethod
     def skill_score(user_skills: Optional[List[SkillEntry]], job_skills_str: str) -> float:
@@ -112,23 +113,14 @@ class ScoringService:
             return 0.0
 
         job_skills = [skill.strip().lower() for skill in job_skills_str.split(",") if skill.strip()]
-
         skill_proficiency = {name.strip().lower(): prof / 5 for name, prof in user_skills}
-
         user_skill_names = set(skill_proficiency.keys())
-
-        matched = user_skill_names & set(job_skills)
-
-        if not matched:
+        coverage, matched_count = ScoringService.skill_coverage(user_skill_names, job_skills)
+        if matched_count == 0:
             return 0.0
 
-        avg_proficiency = sum(skill_proficiency[skill] for skill in matched) / len(matched)
-
-        coverage = ScoringService.skill_coverage(user_skill_names, job_skills)
-
-        final_score = round(coverage * avg_proficiency, 4)
-
-        return final_score
+        avg_proficiency = sum(skill_proficiency[skill] for skill in user_skill_names & set(job_skills)) / matched_count
+        return round(coverage * avg_proficiency, 4)
 
 
     def calculate_final_score(self, applicant: ApplicantRequest) -> float:
