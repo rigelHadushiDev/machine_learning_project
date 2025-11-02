@@ -162,7 +162,7 @@ http://localhost:8000/docs#/
 
 - **Main Application Backend**: [job-eval-backend-spring](https://github.com/rigelHadushiDev/job-eval-backend-spring)
 
-- **React Frontend (User Interface)**: [job-eval-frontend-react](https://github.com/rigelHadushiDev/job-eval-frontend-react) (in progress)
+- **React Frontend (User Interface)**: [job-eval-frontend-react](https://github.com/rigelHadushiDev/job-eval-frontend-react)
 
 ---
 
