@@ -1,44 +1,82 @@
-from typing import List, Optional
 from pydantic import BaseModel, Field
+from typing import List, Optional
+from enum import Enum
 
-class EducationLevelEntry(BaseModel):
-    educationLevel: Optional[str] = Field(
-        default=None,
-        description="Candidate's education level (e.g., 'BACHELOR', 'MASTER', 'PHD')."
-    )
+class EducationLevel(str, Enum):
 
-class SkillEntry(BaseModel):
-    skillName: str = Field(
+    BACHELOR = "BACHELOR"
+    MASTER = "MASTER"
+    PHD = "PHD"
+
+
+EDUCATION_LEVEL_SCORES = {
+    EducationLevel.BACHELOR: 0.33,
+    EducationLevel.MASTER: 0.66,
+    EducationLevel.PHD: 1.0,
+}
+
+
+class ApplicantEntry(BaseModel):
+    applicantId: int = Field(
         ...,
-        description="Name of the skill (e.g., 'Python', 'Project Management')."
+        description="Unique identifier of the applicant."
     )
-    skillProficiency: int = Field(
+    
+    userSummary: Optional[str] = Field(
+        default=None,
+        description="Short professional summary of the applicant."
+    )
+    
+    yearsOfExperience: float = Field(
         ...,
-        description="Proficiency level from 1 (lowest) to 5 (highest)."
+        description="Total years of professional experience."
+    )
+    
+    educationLevel: Optional[List[EducationLevel]] = Field(
+        default=None,
+        description="List of education levels attained by the applicant. Can be None or empty list."
+    )
+    
+    expectedSalary: Optional[float] = Field(
+        default=None,
+        description="Expected salary of the applicant."
     )
 
-class ApplicantRequest(BaseModel):
-    userId: int = Field(
-        ..., 
-        description="Unique ID of the candidate."
+
+class RoleEntry(BaseModel):
+    roleId: int = Field(
+        ...,
+        description="Unique identifier of the role."
     )
-    username: str = Field(
-        ..., 
-        description="Username or identifier of the candidate."
-    )
-    educationLevel: Optional[List[EducationLevelEntry]] = Field(
+    
+    roleSummary: Optional[str] = Field(
         default=None,
-        description="List of education entries (degrees or levels achieved)."
+        description="Summary or description of the role."
     )
-    englishLevel: Optional[str] = Field(
+    
+    yearsOfExperienceNeeded: float = Field(
+        ...,
+        description="Minimum years of experience required for the role."
+    )
+    
+    educationLevelNeeded: Optional[EducationLevel] = Field(
         default=None,
-        description="English proficiency level (e.g., 'A1', 'A2', 'C1')."
+        description="Required education level for the role. Must be one of: BACHELOR, MASTER, PHD."
     )
-    skills: Optional[List[SkillEntry]] = Field(
+    
+    expectedSalaryNeeded: Optional[float] = Field(
         default=None,
-        description="List of skills with corresponding proficiency levels."
+        description="Expected salary range for the role."
     )
-    jobPostingId: int = Field(
-        ..., 
-        description="ID of the job posting the candidate is applying for."
+
+
+class ApplicantRoleMatchRequest(BaseModel):
+    applicants: List[ApplicantEntry] = Field(
+        ...,
+        description="List of applicants to be evaluated."
+    )
+    
+    role: RoleEntry = Field(
+        ...,
+        description="Role against which applicants are evaluated."
     )

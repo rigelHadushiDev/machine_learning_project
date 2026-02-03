@@ -26,11 +26,8 @@ def clean_text(text: str) -> str:
 
     return ' '.join(tokens)
 
-def get_embeddings(model, titles: List[str], texts: List[str]) -> Tuple[List, List]:
-    clean_titles = [clean_text(t) for t in titles]
-    clean_texts = [clean_text(t) for t in texts]
-    
-    title_embeddings = model.encode(clean_titles)
+def get_embeddings(model,  text: List[str]) -> Tuple[List, List]:
+    clean_texts = [clean_text(t) for t in text]
     text_embeddings = model.encode(clean_texts)
     
-    return title_embeddings, text_embeddings
+    return text_embeddings
